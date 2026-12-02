@@ -3,6 +3,7 @@ package com.ProjetoExtensao.Projeto.view;
 import com.ProjetoExtensao.Projeto.infra.Cores;
 import com.ProjetoExtensao.Projeto.infra.IconManager;
 import com.ProjetoExtensao.Projeto.infra.PanelsFactory;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
 import com.ProjetoExtensao.Projeto.models.ResponsavelSaude;
 import com.ProjetoExtensao.Projeto.models.TipoConsulta;
 import com.ProjetoExtensao.Projeto.servicos.ConsultaService;
@@ -446,8 +447,8 @@ public class TelaAgendamentoConsulta extends JFrame {
 
             JOptionPane.showMessageDialog(this, "✓ Consulta agendada com sucesso!\n\nVocê pode agendar outra consulta ou fechar esta janela.", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
             limparCampos();
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Erro ao agendar consulta: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (RuntimeException ex) {
+            TratadorErros.mostrarErro(this, "agendar a consulta", ex);
         }
     }
 

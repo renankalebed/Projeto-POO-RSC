@@ -2,6 +2,7 @@ package com.ProjetoExtensao.Projeto.view;
 
 import com.ProjetoExtensao.Projeto.infra.Cores;
 import com.ProjetoExtensao.Projeto.infra.PanelsFactory;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
 import com.ProjetoExtensao.Projeto.models.Paciente;
 import com.ProjetoExtensao.Projeto.models.Prescricao;
 import com.ProjetoExtensao.Projeto.models.Vacina;
@@ -353,8 +354,8 @@ public class TelaRelatorios extends JFrame {
                 });
             }
 
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Erro ao gerar relatório: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (RuntimeException ex) {
+            TratadorErros.mostrarErro(this, "gerar o relatório", ex);
         }
     }
 
@@ -480,8 +481,8 @@ public class TelaRelatorios extends JFrame {
             lblTotalVacinados.setText(String.format("Vacinados com '%s': %d (%.1f%%)", nomeVacina, vacinados, pct));
             lblTotalNaoVacinados.setText(String.format("Não Vacinados: %d (%.1f%%)", naoVacinados, (100.0 - pct)));
 
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Erro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }catch (RuntimeException ex) {
+            TratadorErros.mostrarErro(this, "calcular o percentual", ex);
         }
     }
 
@@ -593,8 +594,8 @@ public class TelaRelatorios extends JFrame {
                 modeloTabelaIncidentes.addRow(new Object[]{nomeFormatado, entry.getValue()});
             }
 
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Erro ao carregar dados de incidentes: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (RuntimeException ex) {
+            TratadorErros.mostrarErro(this, "carregar os incidentes", ex);
         }
     }
 }

@@ -16,10 +16,10 @@ Este documento detalha o funcionamento de cada um dos módulos que compõem o si
 - **Serviço:** `PacienteService`
 - **Repositório:** `PacienteRepositorio`
 - **Funcionalidades:**
-  - Cadastro de dados básicos: Nome Completo, CPF, Data de Nascimento, Nome da Mãe, Cartão SUS e Data de Entrada.
-  - O campo `ativo` (booleano) define se a idosa está ativa ou inativa.
-  - Busca por nome, CPF ou status (ativo, inativo ou todos).
-  - Edição de dados via clique duplo na tabela.
+    - Cadastro de dados básicos: Nome Completo, CPF, Data de Nascimento, Nome da Mãe, Cartão SUS e Data de Entrada.
+    - O campo `ativo` (booleano) define se a idosa está ativa ou inativa.
+    - Busca por nome, CPF ou status (ativo, inativo ou todos).
+    - Edição de dados via clique duplo na tabela.
 
 ---
 
@@ -29,9 +29,9 @@ Este documento detalha o funcionamento de cada um dos módulos que compõem o si
 - **Serviço:** `ConsultaService`
 - **Repositório:** `ConsultaRepositorio`
 - **Funcionalidades:**
-  - Registro de triagem: Motivo da Consulta.
-  - Anotações médicas: Diagnóstico, Código CID-10, Prescrição/Conduta e Encaminhamento.
-  - Vinculação de cada consulta a um `Prontuario` e um `Paciente`.
+    - Registro de triagem: Motivo da Consulta.
+    - Anotações médicas: Diagnóstico, Código CID-10, Prescrição/Conduta e Encaminhamento.
+    - Vinculação de cada consulta a um `Prontuario` e um `Paciente`.
 
 ---
 
@@ -41,10 +41,10 @@ Este documento detalha o funcionamento de cada um dos módulos que compõem o si
 - **Serviço:** `ProntuarioService`
 - **Repositório:** `ProntuarioRepository`, `ExameRepository`, `PrescricaoRepository`
 - **Funcionalidades:**
-  - Histórico integrado: Agrega todas as consultas da idosa.
-  - Prescrições: Registro de medicamentos, posologias e dosagens vinculados ao prontuário.
-  - Exames: Cadastro de solicitações e registro de resultados de exames.
-  - Resumo Geral: Geração de um resumo textual completo do prontuário para impressão ou exportação.
+    - Histórico integrado: Agrega todas as consultas da idosa.
+    - Prescrições: Registro de medicamentos, posologias e dosagens vinculados ao prontuário.
+    - Exames: Cadastro de solicitações e registro de resultados de exames.
+    - Resumo Integral: texto gerado pela camada de domínio/serviço (`ProntuarioService.gerarResumoHistorico` → `Prontuario.gerarResumo`), sem dependência da interface. Inclui identificação (idade calculada, cartão SUS, data de entrada), consultas, exames, prescrições ativas, histórico de vacinação, eventos sentinela e internações.
 
 ---
 
@@ -54,9 +54,9 @@ Este documento detalha o funcionamento de cada um dos módulos que compõem o si
 - **Serviço:** `EventoSentinelaService`
 - **Repositório:** `EventoSentinelaRepositorio`
 - **Funcionalidades:**
-  - Registro de eventos adversos a partir de um enum padronizado (`EventosOcorridos`), contendo: queda, diarreia, desidratação, úlcera por pressão, obito, etc.
-  - Detalhamento textual da ocorrência e data do evento.
-  - Listagem dos eventos associados a uma idosa específica.
+    - Registro de eventos adversos a partir de um enum padronizado (`EventosOcorridos`), contendo: queda, diarreia, desidratação, úlcera por pressão, obito, etc.
+    - Detalhamento textual da ocorrência e data do evento.
+    - Listagem dos eventos associados a uma idosa específica.
 
 ---
 
@@ -66,8 +66,8 @@ Este documento detalha o funcionamento de cada um dos módulos que compõem o si
 - **Serviço:** `VacinaService`
 - **Repositório:** `VacinaRepositorio`
 - **Funcionalidades:**
-  - Registro do nome da vacina, fabricante, lote, data da aplicação, dosagem e responsável técnico pela aplicação.
-  - Exibição de todo o histórico vacinal do residente ativo pesquisado.
+    - Registro do nome da vacina, fabricante, lote, data da aplicação, dosagem e responsável técnico pela aplicação.
+    - Exibição de todo o histórico vacinal do residente ativo pesquisado.
 
 ---
 
@@ -75,6 +75,6 @@ Este documento detalha o funcionamento de cada um dos módulos que compõem o si
 - **View:** `TelaRelatorios`
 - **Serviço:** `RelatorioService`
 - **Funcionalidades:**
-  - **Relatório Individual:** Consolidação completa em tela de um residente ativo (dados pessoais, histórico de prescrições ativas e histórico vacinal).
-  - **Percentual de Vacinação:** Permite calcular e visualizar graficamente (via barra de progresso) a cobertura de uma vacina específica no Recanto.
-  - **Percentual de Incidentes:** Gráfico e estatística geral dos pacientes que possuem ao menos uma ocorrência sentinela registrada, acompanhada por um quadro resumido de ocorrências gerais agrupadas por tipo de evento.
+    - **Relatório Individual:** Consolidação completa em tela de um residente ativo (dados pessoais, histórico de prescrições ativas e histórico vacinal).
+    - **Percentual de Vacinação:** Permite calcular e visualizar graficamente (via barra de progresso) a cobertura de uma vacina específica no Recanto.
+    - **Percentual de Incidentes:** Gráfico e estatística geral dos pacientes que possuem ao menos uma ocorrência sentinela registrada, acompanhada por um quadro resumido de ocorrências gerais agrupadas por tipo de evento.

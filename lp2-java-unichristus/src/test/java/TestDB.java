@@ -5,9 +5,9 @@ import java.sql.Statement;
 
 public class TestDB {
     public static void main(String[] args) {
-        String url = "jdbc:postgresql://192.168.1.244:5432/base_estudos?currentSchema=bd_rsc_poo";
-        String user = "postgres";
-        String password = "postgres";
+        String url = System.getenv("DB_URL");
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
 
         try {
             Connection conn = DriverManager.getConnection(url, user, password);

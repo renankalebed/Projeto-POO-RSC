@@ -31,4 +31,6 @@ public interface ConsultaRepositorio extends JpaRepository<Consulta, Long> {
 
     /** Busca todas as consultas de uma data específica. */
     List<Consulta> findByData(LocalDate data);
+
+    long countByData(LocalDate data);
 }

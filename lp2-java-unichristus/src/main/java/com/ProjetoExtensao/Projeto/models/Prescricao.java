@@ -50,6 +50,18 @@ public class Prescricao {
     @Column(nullable = false)
     private LocalDate dataPrescricao;
 
+    /** Data de término do tratamento. Nulo = uso contínuo. */
+    private LocalDate dataFim;
+
+    /** Indica se a prescrição está ativa na data informada. */
+    public boolean isAtivaEm(LocalDate referencia) {
+        return dataFim == null || !referencia.isAfter(dataFim);
+    }
+
+    public boolean isAtiva() {
+        return isAtivaEm(LocalDate.now());
+    }
+
     /**
      * Construtor para criação de uma nova prescrição.
      *
@@ -66,5 +78,16 @@ public class Prescricao {
         this.dosagem = dosagem;
         this.instrucoes = instrucoes;
         this.dataPrescricao = dataPrescricao;
+    }
+
+    // Construtor novo: com data de término
+    public Prescricao(Prontuario prontuario, String medicamento, String dosagem,
+                      String instrucoes, LocalDate dataPrescricao, LocalDate dataFim) {
+        this.prontuario = prontuario;
+        this.medicamento = medicamento;
+        this.dosagem = dosagem;
+        this.instrucoes = instrucoes;
+        this.dataPrescricao = dataPrescricao;
+        this.dataFim = dataFim;
     }
 }

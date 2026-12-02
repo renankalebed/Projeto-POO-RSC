@@ -2,6 +2,7 @@ package com.ProjetoExtensao.Projeto.view;
 
 import com.ProjetoExtensao.Projeto.infra.Cores;
 import com.ProjetoExtensao.Projeto.infra.FormatadorDataHora;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
 import com.ProjetoExtensao.Projeto.models.Paciente;
 import com.ProjetoExtensao.Projeto.servicos.PacienteService;
 import com.ProjetoExtensao.Projeto.utils.CPFUtils;
@@ -255,7 +256,7 @@ public class TelaCadastroPacientes extends JFrame {
         } catch (DateTimeParseException e) {
             JOptionPane.showMessageDialog(this, "Erro ao converter data. Verifique o formato DD/MM/AAAA", "Erro", JOptionPane.ERROR_MESSAGE);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Erro ao salvar paciente: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            TratadorErros.mostrarErro(this, "salvar o paciente", e);
         }
     }
 
@@ -354,7 +355,7 @@ public class TelaCadastroPacientes extends JFrame {
             setTitle("Editar Paciente");
             
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Erro ao carregar paciente: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            TratadorErros.mostrarErro(this, "carregar o paciente", e);
         }
     }
 

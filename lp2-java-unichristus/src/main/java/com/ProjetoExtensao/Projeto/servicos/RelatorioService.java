@@ -10,6 +10,7 @@ import com.ProjetoExtensao.Projeto.repositorios.RelatorioRepository;
 import com.ProjetoExtensao.Projeto.utils.EventosOcorridos;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -88,6 +89,7 @@ public class RelatorioService {
      * @return DTO contendo dados pessoais, lista de prescrições e lista de vacinas
      * @throws RuntimeException se o paciente não for encontrado pelo CPF informado
      */
+    @Transactional(readOnly = true)   // NOVO
     public RelatorioIndividualDTO gerarRelatorioIndividual(String cpf) {
         // Remove caracteres de máscara (pontos, traços) deixando apenas dígitos
         String cpfLimpo = cpf.replaceAll("[^0-9]", "");
@@ -96,10 +98,11 @@ public class RelatorioService {
         // Tenta localizar o prontuário; se não existir, usa lista vazia de prescrições
         Optional<Prontuario> prontuarioOpt = prontuarioRepository.findByPaciente(paciente);
         List<Prescricao> prescricoes = prontuarioOpt
-                .map(Prontuario::getPrescricoes)
+                .map(Prontuario::listarPrescricoesAtivas)
                 .orElse(new ArrayList<>());
 
         List<Vacina> vacinas = vacinaService.findByPaciente(paciente);
+
 
         return new RelatorioIndividualDTO(paciente, prescricoes, vacinas);
     }

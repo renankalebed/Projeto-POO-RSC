@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-
+import org.springframework.data.jpa.repository.Query;
 /**
  * Repositório JPA para operações de acesso a dados da entidade {@link Vacina}.
  *
@@ -63,4 +63,7 @@ public interface VacinaRepositorio extends JpaRepository<Vacina, Long> {
      * @return lista de vacinas ordenadas por data de aplicação descendente
      */
     List<Vacina> findByPacienteOrderByDataAplicacaoDesc(Paciente paciente);
+
+    @Query("SELECT COUNT(DISTINCT v.paciente.id) FROM Vacina v WHERE v.paciente.ativo = true")
+    long contarPacientesAtivosVacinadas();
 }

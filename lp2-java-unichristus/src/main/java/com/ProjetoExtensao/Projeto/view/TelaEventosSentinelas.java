@@ -2,6 +2,7 @@ package com.ProjetoExtensao.Projeto.view;
 
 import com.ProjetoExtensao.Projeto.infra.Cores;
 import com.ProjetoExtensao.Projeto.infra.PanelsFactory;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
 import com.ProjetoExtensao.Projeto.models.EventoSentinela;
 import com.ProjetoExtensao.Projeto.models.Paciente;
 import com.ProjetoExtensao.Projeto.servicos.EventoSentinelaService;
@@ -242,10 +243,7 @@ public class TelaEventosSentinelas extends JFrame {
             }
         } catch (RuntimeException ex) {
             limparTabela();
-            JOptionPane.showMessageDialog(this, 
-                "Erro ao buscar paciente:\n" + ex.getMessage(), 
-                "Erro", 
-                JOptionPane.ERROR_MESSAGE);
+            TratadorErros.mostrarErro(this, "buscar o paciente", ex);
         }
     }
 

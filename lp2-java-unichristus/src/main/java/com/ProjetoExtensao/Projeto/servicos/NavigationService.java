@@ -65,6 +65,7 @@ public class NavigationService {
 
     /** Abre o Painel Administrativo (Dashboard) e o torna visível. */
     public void abrirTelaGeral() {
+        telaGeral.atualizarIndicadores();   // NOVO
         telaGeral.setVisible(true);
     }
 

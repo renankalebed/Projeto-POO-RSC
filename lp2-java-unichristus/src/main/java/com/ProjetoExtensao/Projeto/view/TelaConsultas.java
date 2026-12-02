@@ -1,9 +1,6 @@
 package com.ProjetoExtensao.Projeto.view;
 
-import com.ProjetoExtensao.Projeto.infra.Cores;
-import com.ProjetoExtensao.Projeto.infra.FormatadorDataHora;
-import com.ProjetoExtensao.Projeto.infra.IconManager;
-import com.ProjetoExtensao.Projeto.infra.PanelsFactory;
+import com.ProjetoExtensao.Projeto.infra.*;
 import com.ProjetoExtensao.Projeto.models.Consulta;
 import com.ProjetoExtensao.Projeto.models.Paciente;
 import com.ProjetoExtensao.Projeto.servicos.ConsultaService;
@@ -540,10 +537,7 @@ public class TelaConsultas extends JFrame {
                 }
             } catch (RuntimeException ex) {
                 limparCamposDetalhes();
-                JOptionPane.showMessageDialog(this, 
-                    "Erro ao buscar consulta:\n" + ex.getMessage(), 
-                    "Erro", 
-                    JOptionPane.ERROR_MESSAGE);
+                TratadorErros.mostrarErro(this, "buscar a consulta", ex);
             }
         });
     }

@@ -1,6 +1,7 @@
 package com.ProjetoExtensao.Projeto.view;
 
 import com.ProjetoExtensao.Projeto.infra.Cores;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
 import com.ProjetoExtensao.Projeto.models.EventoSentinela;
 import com.ProjetoExtensao.Projeto.models.Paciente;
 import com.ProjetoExtensao.Projeto.servicos.EventoSentinelaService;
@@ -255,11 +256,8 @@ public class TelaCadastroEventoSentinela extends JFrame {
             limparCampos();
             dispose();
 
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, 
-                "Erro ao salvar evento: " + e.getMessage(), 
-                "Erro", 
-                JOptionPane.ERROR_MESSAGE);
+        } catch (RuntimeException ex) {
+            TratadorErros.mostrarErro(this, "salvar o evento", ex);
         }
     }
 

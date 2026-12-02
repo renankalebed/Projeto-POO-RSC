@@ -5,7 +5,7 @@ import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
-
+import javax.swing.SwingUtilities;
 /**
  * Classe principal responsável por inicializar a aplicação Spring Boot.
  *
@@ -29,6 +29,10 @@ public class ProjetoApplication {
 		// Forçar Look and Feel cross-platform para garantir que setBackground() funcione
 		// em todos os sistemas operacionais (Windows, Linux, macOS).
 		// Sem isso, botões ficam brancos em alguns JDKs/sistemas.
+        Thread.setDefaultUncaughtExceptionHandler((thread, e) ->
+                SwingUtilities.invokeLater(() ->
+                        com.ProjetoExtensao.Projeto.infra.TratadorErros
+                                .mostrarErro(null, "concluir a operação", e)));
 		try {
 			javax.swing.UIManager.setLookAndFeel(
 				javax.swing.UIManager.getCrossPlatformLookAndFeelClassName()
@@ -54,6 +58,8 @@ public class ProjetoApplication {
 			System.out.println("=========================================================");
 			System.out.println("[INFO] Arquivo .env carregado com sucesso do diretorio: " + (envDir.equals("./") ? "raiz atual" : envDir));
 			System.out.println("[INFO] Host do banco configurado para: " + System.getProperty("DB_HOST", "localhost"));
+            System.out.println("[INFO] Porta do banco: " + System.getProperty("DB_PORT", "5432 (padrão)"));
+
 			System.out.println("=========================================================");
 		} else {
 			System.out.println("=========================================================");

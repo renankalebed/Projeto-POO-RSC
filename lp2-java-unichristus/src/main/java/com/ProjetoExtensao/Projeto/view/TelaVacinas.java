@@ -2,6 +2,7 @@ package com.ProjetoExtensao.Projeto.view;
 
 import com.ProjetoExtensao.Projeto.infra.Cores;
 import com.ProjetoExtensao.Projeto.infra.PanelsFactory;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
 import com.ProjetoExtensao.Projeto.models.Paciente;
 import com.ProjetoExtensao.Projeto.models.Vacina;
 import com.ProjetoExtensao.Projeto.servicos.NavigationService;
@@ -281,9 +282,9 @@ public class TelaVacinas extends JFrame {
                 limparTabela();
                 JOptionPane.showMessageDialog(this, "Paciente não encontrado.", "Erro", JOptionPane.INFORMATION_MESSAGE);
             }
-        } catch (Exception ex) {
+        } catch (RuntimeException ex) {
             limparTabela();
-            JOptionPane.showMessageDialog(this, "Erro: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            TratadorErros.mostrarErro(this, "buscar o paciente", ex);
         }
     }
 

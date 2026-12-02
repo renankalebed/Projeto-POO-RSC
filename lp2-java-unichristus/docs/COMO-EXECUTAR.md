@@ -48,16 +48,16 @@ Antes de iniciar, certifique-se de ter os seguintes componentes instalados em su
 
 ### 🪟 Windows
 1. **Download:**
-   * Acesse a [página de downloads da Oracle](https://www.oracle.com/java/technologies/downloads/).
-   * Selecione a aba **"Windows"** e baixe o instalador **"x64 Installer"**.
+    * Acesse a [página de downloads da Oracle](https://www.oracle.com/java/technologies/downloads/).
+    * Selecione a aba **"Windows"** e baixe o instalador **"x64 Installer"**.
 2. **Instalação:**
-   * Execute o arquivo `.exe` baixado e siga o assistente de instalação clicando em **Next** até a conclusão.
+    * Execute o arquivo `.exe` baixado e siga o assistente de instalação clicando em **Next** até a conclusão.
 3. **Validação:**
-   * Abra o Prompt de Comando (CMD) ou PowerShell e execute:
-     ```cmd
-     java -version
-     ```
-   * A saída deve indicar `java version "17.x.x"` ou superior.
+    * Abra o Prompt de Comando (CMD) ou PowerShell e execute:
+      ```cmd
+      java -version
+      ```
+    * A saída deve indicar `java version "17.x.x"` ou superior.
 
 ---
 
@@ -84,17 +84,17 @@ Se não quiser utilizar Docker, instale e inicie o seu próprio servidor Postgre
 
 1. **Acesse o seu PostgreSQL** utilizando sua ferramenta de preferência (pgAdmin / DBeaver).
 2. **Crie a base de dados principal:**
-   * Execute o seguinte comando SQL ou utilize a interface visual para criar o banco de dados:
-     ```sql
-     CREATE DATABASE base_estudos;
-     ```
+    * Execute o seguinte comando SQL ou utilize a interface visual para criar o banco de dados:
+      ```sql
+      CREATE DATABASE base_estudos;
+      ```
 3. **Crie o Schema Isolado:**
-   * Conecte-se à base `base_estudos` recém-criada e execute o comando SQL abaixo para criar o schema do projeto. Isso garante o isolamento das tabelas em relação ao schema público (`public`):
-     ```sql
-     CREATE SCHEMA bd_rsc_poo;
-     ```
-     > [!IMPORTANT]
-     > Se você preferir utilizar um schema com outro nome (por exemplo, `bd_poo`), você pode criá-lo sem problemas, mas lembre-se de configurar a variável `DB_SCHEMA` correspondente no arquivo `.env` (conforme explicado no Passo 4).
+    * Conecte-se à base `base_estudos` recém-criada e execute o comando SQL abaixo para criar o schema do projeto. Isso garante o isolamento das tabelas em relação ao schema público (`public`):
+      ```sql
+      CREATE SCHEMA bd_rsc_poo;
+      ```
+      > [!IMPORTANT]
+      > Se você preferir utilizar um schema com outro nome (por exemplo, `bd_poo`), você pode criá-lo sem problemas, mas lembre-se de configurar a variável `DB_SCHEMA` correspondente no arquivo `.env` (conforme explicado no Passo 4).
 
 ---
 
@@ -116,12 +116,12 @@ O projeto está configurado de forma extremamente flexível e segura. Ele utiliz
 Na raiz do diretório `lp2-java-unichristus`, você encontrará o arquivo `.env.example`. Siga estes passos para configurar seu ambiente:
 
 1. **Copie ou renomeie** o arquivo `.env.example` para **`.env`** no mesmo diretório:
-   * *No Windows Explorer:* Copie e cole o arquivo `.env.example` e renomeie-o para `.env`.
-   * *Via terminal:*
-     ```cmd
-     copy .env.example .env
-     ```
-2. **Abra o arquivo `.env`** com qualquer editor de texto e ajuste as configurações para refletirem o seu ambiente do PostgreSQL. 
+    * *No Windows Explorer:* Copie e cole o arquivo `.env.example` e renomeie-o para `.env`.
+    * *Via terminal:*
+      ```cmd
+      copy .env.example .env
+      ```
+2. **Abra o arquivo `.env`** com qualquer editor de texto e ajuste as configurações para refletirem o seu ambiente do PostgreSQL.
 
 ### Exemplo de Configuração Simplificada (Recomendado)
 Este método é o mais simples e seguro, pois evita erros de digitação na URL JDBC e garante que o Hibernate e o driver de conexão usem exatamente o mesmo schema:
@@ -183,12 +183,12 @@ Se você preferir executar e depurar a aplicação diretamente de dentro de sua 
 1. No menu superior direito, clique na lista de execução e selecione **"Edit Configurations..."**.
 2. Selecione a classe principal `ProjetoApplication`.
 3. No campo **"Environment variables"**, clique no botão à direita e adicione individualmente as variáveis:
-   * `DB_HOST` = `localhost`
-   * `DB_PORT` = `5432`
-   * `DB_NAME` = `base_estudos`
-   * `DB_SCHEMA` = `bd_rsc_poo`
-   * `DB_USERNAME` = `postgres`
-   * `DB_PASSWORD` = `sua_senha_secreta`
+    * `DB_HOST` = `localhost`
+    * `DB_PORT` = `5432`
+    * `DB_NAME` = `base_estudos`
+    * `DB_SCHEMA` = `bd_rsc_poo`
+    * `DB_USERNAME` = `postgres`
+    * `DB_PASSWORD` = `sua_senha_secreta`
 4. Clique em **Apply** e depois em **OK**.
 
 ---
@@ -199,22 +199,22 @@ Com o banco de dados configurado e as variáveis de ambiente ajustadas no seu ar
 
 1. **Abra o terminal** na pasta do projeto `lp2-java-unichristus`.
 2. **Execute o comando de inicialização:**
-   * **Windows (CMD / PowerShell):**
-     ```cmd
-     mvnw.cmd spring-boot:run
-     ```
-   * **Linux / macOS:**
-     ```bash
-     ./mvnw spring-boot:run
-     ```
+    * **Windows (CMD / PowerShell):**
+      ```cmd
+      mvnw.cmd spring-boot:run
+      ```
+    * **Linux / macOS:**
+      ```bash
+      ./mvnw spring-boot:run
+      ```
 3. **Verifique a inicialização no console:**
-   * A aplicação compilará os arquivos necessários e iniciará o servidor Spring Boot.
-   * O Hibernate criará as tabelas do banco de dados automaticamente se elas não existirem no schema indicado.
-   * Procure pela mensagem nos logs:
-     ```text
-     Preenchimento do banco de dados concluído.
-     ```
-   * **Pronto!** Uma bela interface desktop desenvolvida em Java Swing se abrirá automaticamente na tela de login.
+    * A aplicação compilará os arquivos necessários e iniciará o servidor Spring Boot.
+    * O Hibernate criará as tabelas do banco de dados automaticamente se elas não existirem no schema indicado.
+    * Procure pela mensagem nos logs:
+      ```text
+      Preenchimento do banco de dados concluído.
+      ```
+    * **Pronto!** Uma bela interface desktop desenvolvida em Java Swing se abrirá automaticamente na tela de login.
 
 ---
 
@@ -242,30 +242,30 @@ A aplicação vem pré-configurada com dados de teste para facilitar a exploraç
 
 ### 1. Erro: "Esquema `[nome]` não existe no banco" (Schema Mismatch)
 * **Causa:** O schema especificado na conexão não foi criado manualmente antes de rodar o projeto, ou há uma divergência entre o schema definido na URL JDBC e o configurado no Hibernate.
-* **Solução:** 
-  1. Certifique-se de que executou o comando `CREATE SCHEMA nome_do_schema;` na sua base de dados.
-  2. Use o **MÉTODO 1 (Configuração Simplificada)** no seu arquivo `.env`, definindo apenas a variável `DB_SCHEMA=seu_schema_aqui`. A aplicação cuidará de sincronizar a URL do banco e o Hibernate para você automaticamente, eliminando qualquer risco de discrepância!
+* **Solução:**
+    1. Certifique-se de que executou o comando `CREATE SCHEMA nome_do_schema;` na sua base de dados.
+    2. Use o **MÉTODO 1 (Configuração Simplificada)** no seu arquivo `.env`, definindo apenas a variável `DB_SCHEMA=seu_schema_aqui`. A aplicação cuidará de sincronizar a URL do banco e o Hibernate para você automaticamente, eliminando qualquer risco de discrepância!
 
 ### 2. Erro: "Connection refused" ou "Erro ao conectar ao banco de dados"
 * **Causa:** O PostgreSQL não está ativo ou as configurações de host/porta estão incorretas.
 * **Solução:**
-  * Verifique se o serviço do PostgreSQL está em execução no Windows (`services.msc`).
-  * Certifique-se de que a porta `5432` está aberta e o host está correto no seu arquivo `.env`.
+    * Verifique se o serviço do PostgreSQL está em execução no Windows (`services.msc`).
+    * Certifique-se de que a porta `5432` está aberta e o host está correto no seu arquivo `.env`.
 
 ### 3. Erro: "Access denied / password authentication failed for user"
 * **Causa:** O usuário ou a senha inserida no `.env` está incorreta para a instância do PostgreSQL correspondente.
 * **Solução:**
-  * Abra o `.env` e confirme se as variáveis `DB_USERNAME` e `DB_PASSWORD` correspondem às credenciais corretas configuradas na instalação do seu PostgreSQL.
+    * Abra o `.env` e confirme se as variáveis `DB_USERNAME` e `DB_PASSWORD` correspondem às credenciais corretas configuradas na instalação do seu PostgreSQL.
 
 ### 4. Erro: "mvnw.cmd não é reconhecido como um comando interno ou externo"
 * **Causa:** O comando foi digitado na pasta errada do terminal.
 * **Solução:**
-  * Certifique-se de que navegou até a pasta `lp2-java-unichristus` (onde se encontram os arquivos `mvnw.cmd` e `pom.xml`) antes de rodar o comando.
+    * Certifique-se de que navegou até a pasta `lp2-java-unichristus` (onde se encontram os arquivos `mvnw.cmd` e `pom.xml`) antes de rodar o comando.
 
 ### 5. Erro: A interface gráfica (Swing) não é exibida
 * **Causa:** O Java está sendo executado em modo "Headless" ou há bloqueios de exibição gráfica no sistema.
 * **Solução:**
-  * A aplicação possui uma configuração interna `System.setProperty("java.awt.headless", "false")` para contornar isso. Se ainda assim não abrir, verifique na sua barra de tarefas se há um ícone Java minimizado ou consulte os logs do console para verificar se a aplicação disparou alguma exceção durante a montagem da GUI.
+    * A aplicação possui uma configuração interna `System.setProperty("java.awt.headless", "false")` para contornar isso. Se ainda assim não abrir, verifique na sua barra de tarefas se há um ícone Java minimizado ou consulte os logs do console para verificar se a aplicação disparou alguma exceção durante a montagem da GUI.
 
 ---
 
@@ -296,40 +296,40 @@ Esta arquitetura garante que, ao alterar o `DB_SCHEMA` no arquivo `.env`, o JDBC
 ### ✅ O Que Está Implementado
 
 1. **Autenticação e Segurança**
-   - Login de Profissional de Saúde utilizando e-mail e senha.
+    - Login de Profissional de Saúde utilizando e-mail e senha.
 
 2. **Gerenciamento de Pacientes**
-   - Cadastro completo de residentes (Nome, CPF, Data de Nascimento, Cartão SUS, etc.).
-   - Listagem com busca por CPF, nome e status (ativo/inativo).
-   - Edição de dados.
+    - Cadastro completo de residentes (Nome, CPF, Data de Nascimento, Cartão SUS, etc.).
+    - Listagem com busca por CPF, nome e status (ativo/inativo).
+    - Edição de dados.
 
 3. **Módulo de Consultas (Atualizado)**
-   - Agendamento de consultas com registro de Motivo da Consulta (Triagem), Diagnóstico, CID-10, Anotações do Médico e Encaminhamento.
-   - Vinculação com o Prontuário Médico.
-   - Listagem e histórico de consultas por paciente.
+    - Agendamento de consultas com registro de Motivo da Consulta (Triagem), Diagnóstico, CID-10, Anotações do Médico e Encaminhamento.
+    - Vinculação com o Prontuário Médico.
+    - Listagem e histórico de consultas por paciente.
 
 4. **Prontuário Médico (Novo)**
-   - Criação automática ou manual de prontuário por paciente.
-   - Agregação do histórico de consultas.
-   - Cadastro de Exames (solicitações e resultados).
-   - Cadastro de Prescrições médicas (medicamento, dosagem e instruções).
-   - Geração de Resumo Completo do histórico médico da idosa.
+    - Criação automática ou manual de prontuário por paciente.
+    - Agregação do histórico de consultas.
+    - Cadastro de Exames (solicitações e resultados).
+    - Cadastro de Prescrições médicas (medicamento, dosagem e instruções).
+    - Geração de Resumo Integral do prontuário (identificação com idade, cartão SUS e data de entrada; consultas; exames; prescrições ativas; histórico de vacinação; eventos sentinela; internações).
 
 5. **Eventos Sentinelas**
-   - Registro e listagem de eventos adversos (quedas, tentativas de suicídio, desidratação, etc.) ordenados por data.
+    - Registro e listagem de eventos adversos (quedas, tentativas de suicídio, desidratação, etc.) ordenados por data.
 
 6. **Controle de Vacinas (Novo)**
-   - Registro detalhado de vacinas aplicadas (Nome da Vacina, Fabricante, Lote, Dosagem, Data de Aplicação e Responsável Técnico).
-   - Histórico vacinal individual por residente.
+    - Registro detalhado de vacinas aplicadas (Nome da Vacina, Fabricante, Lote, Dosagem, Data de Aplicação e Responsável Técnico).
+    - Histórico vacinal individual por residente.
 
 7. **Central de Relatórios e Estatísticas (Novo)**
-   - Geração de Relatório Individual integrado do residente (dados da ficha, histórico vacinal e prescrições médicas ativas).
-   - Cálculo gráfico de Percentual de Cobertura Vacinal de vacinas específicas.
-   - Cálculo gráfico de Percentual de Incidentes Sentinelas de residentes ativos acometidos.
-   - Quadro resumo de eventos sentinelas agrupados por tipo.
+    - Geração de Relatório Individual integrado do residente (dados da ficha, histórico vacinal e prescrições médicas ativas).
+    - Cálculo gráfico de Percentual de Cobertura Vacinal de vacinas específicas.
+    - Cálculo gráfico de Percentual de Incidentes Sentinelas de residentes ativos acometidos.
+    - Quadro resumo de eventos sentinelas agrupados por tipo.
 
 8. **Design (Novo)**
-   - A interface do sistema (Swing) foi totalmente reestilizada, contendo novos esquemas de cores, botões com hover, espaçamentos modernos, scrollbars adequadas e fontes de leitura facilitada.
+    - A interface do sistema (Swing) foi totalmente reestilizada, contendo novos esquemas de cores, botões com hover, espaçamentos modernos, scrollbars adequadas e fontes de leitura facilitada.
 
 ---
 

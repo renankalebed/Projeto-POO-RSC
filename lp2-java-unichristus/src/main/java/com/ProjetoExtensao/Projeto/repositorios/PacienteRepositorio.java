@@ -41,4 +41,6 @@ public interface PacienteRepositorio extends JpaRepository<Paciente, Long> {
      * @return lista de pacientes com o status especificado
      */
     List<Paciente> findByAtivo(Boolean ativo);
+
+    long countByAtivo(Boolean ativo);
 }

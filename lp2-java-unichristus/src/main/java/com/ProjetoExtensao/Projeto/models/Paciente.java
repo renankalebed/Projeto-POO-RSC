@@ -5,6 +5,7 @@ import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -69,5 +70,29 @@ public class Paciente {
 
     public void addConsulta(Consulta consulta) {
         consultas.add(consulta);
+    }
+
+    /**
+     * Calcula a idade do paciente em anos completos na data atual.
+     *
+     * @return idade em anos
+     */
+    public int calcularIdade() {
+        return calcularIdade(LocalDate.now());
+    }
+
+    /**
+     * Calcula a idade do paciente em anos completos em uma data de referência.
+     * Sobrecarga útil para relatórios retroativos e testes determinísticos.
+     *
+     * @param referencia data de referência (não pode ser nula)
+     * @return idade em anos completos
+     * @throws IllegalStateException se a data de nascimento não estiver preenchida
+     */
+    public int calcularIdade(LocalDate referencia) {
+        if (dataNascimento == null) {
+            throw new IllegalStateException("Data de nascimento não informada.");
+        }
+        return Period.between(dataNascimento, referencia).getYears();
     }
 }

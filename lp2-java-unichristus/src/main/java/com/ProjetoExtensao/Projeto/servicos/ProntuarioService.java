@@ -6,6 +6,7 @@ import com.ProjetoExtensao.Projeto.repositorios.PrescricaoRepository;
 import com.ProjetoExtensao.Projeto.repositorios.ProntuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -31,6 +32,12 @@ public class ProntuarioService {
 
     @Autowired
     private PrescricaoRepository prescricaoRepository;
+
+    @Autowired
+    private VacinaService vacinaService;
+
+    @Autowired
+    private EventoSentinelaService eventoSentinelaService;
 
     /**
      * Lista todos os prontuários cadastrados no sistema.
@@ -121,15 +128,26 @@ public class ProntuarioService {
     }
 
     /**
-     * Gera o resumo completo do histórico do prontuário para relatórios.
+     * Gera o resumo integral do prontuário para relatórios.
+     *
+     * <p>Reúne as informações do prontuário (consultas, exames, prescrições ativas,
+     * internações) com o histórico de vacinação e os eventos sentinela do paciente,
+     * além dos dados de identificação (idade calculada, cartão do SUS, data de entrada).
+     * Não depende de nenhuma classe da camada de interface.</p>
      *
      * @param prontuarioId ID do prontuário
      * @return texto formatado com o resumo
      * @throws RuntimeException se o prontuário não for encontrado
      */
+    @Transactional(readOnly = true)
     public String gerarResumoHistorico(Long prontuarioId) {
         Prontuario prontuario = prontuarioRepository.findById(prontuarioId)
                 .orElseThrow(() -> new RuntimeException("Prontuário não encontrado."));
-        return prontuario.gerarResumo();
+        Paciente paciente = prontuario.getPaciente();
+
+        List<Vacina> vacinas = vacinaService.findByPacienteOrderByDataAplicacaoDesc(paciente);
+        List<EventoSentinela> eventos = eventoSentinelaService.findEventosByPaciente(paciente);
+
+        return prontuario.gerarResumo(vacinas, eventos);
     }
 }

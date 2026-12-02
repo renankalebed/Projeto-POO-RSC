@@ -3,8 +3,8 @@ package com.ProjetoExtensao.Projeto.view;
 import com.ProjetoExtensao.Projeto.infra.Cores;
 import com.ProjetoExtensao.Projeto.infra.IconManager;
 import com.ProjetoExtensao.Projeto.infra.PanelsFactory;
+import com.ProjetoExtensao.Projeto.servicos.IndicadoresService;
 import com.ProjetoExtensao.Projeto.servicos.NavigationService;
-import com.ProjetoExtensao.Projeto.servicos.PacienteService;
 import jakarta.annotation.PostConstruct;
 import lombok.NoArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +15,8 @@ import java.awt.*;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
+import com.ProjetoExtensao.Projeto.servicos.IndicadoresDTO;
 
 /**
  * Tela Geral (Dashboard Administrativo).
@@ -35,7 +37,12 @@ public class TelaGeral extends JFrame {
     @Autowired
     private NavigationService navigationService;
     @Autowired
-    private PacienteService pacienteService;
+    private IndicadoresService indicadoresService;
+
+    private JLabel lblResidentesAtivas;
+    private JLabel lblConsultasHoje;
+    private JLabel lblCoberturaVacinal;
+    private JLabel lblEventosMes;
 
 
     @PostConstruct
@@ -68,12 +75,19 @@ public class TelaGeral extends JFrame {
         titleLabel.setForeground(Cores.COR_LETRA_PAINEL);
         titleLabel.setBorder(new EmptyBorder(0, 0, 20, 0));
 
-        JPanel statsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 30, 0));
+        JPanel statsPanel = new JPanel(new GridLayout(1, 4, 20, 0));
         statsPanel.setOpaque(false);
-        long totalPacientes = pacienteService.findPacientesByAtivo(true).size();
-        statsPanel.add(createStatItem("Pacientes Ativos", String.valueOf(totalPacientes), Cores.COR_VERMELHO_IDOSAS));
-        statsPanel.add(createStatItem("Enfermaria", "20", Cores.COR_VERDE_ENFERMARIA));
-        statsPanel.add(createStatItem("Visitas", "2", Cores.COR_VERDE_ENFERMARIA));
+        statsPanel.setBorder(new EmptyBorder(0, 0, 10, 0));
+
+        lblResidentesAtivas = new JLabel("-");
+        lblConsultasHoje    = new JLabel("-");
+        lblCoberturaVacinal = new JLabel("-");
+        lblEventosMes       = new JLabel("-");
+
+        statsPanel.add(criarCartao("Residentes ativas",  lblResidentesAtivas, Cores.COR_RODAPE));
+        statsPanel.add(criarCartao("Consultas de hoje",  lblConsultasHoje,    Cores.COR_AZUL_INFO));
+        statsPanel.add(criarCartao("Cobertura vacinal",  lblCoberturaVacinal, Cores.COR_VERDE_ENFERMARIA));
+        statsPanel.add(criarCartao("Eventos no mês",     lblEventosMes,       Cores.COR_VERMELHO_IDOSAS));
 
         topPanel.add(titleLabel, BorderLayout.NORTH);
         topPanel.add(statsPanel, BorderLayout.CENTER);
@@ -151,25 +165,37 @@ public class TelaGeral extends JFrame {
         return mainPanel;
     }
 
-    private JPanel createStatItem(String title, String value, Color valueColor) {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setOpaque(false);
+    /** Cria um cartão de indicador com título e valor em destaque. */
+    private JPanel criarCartao(String titulo, JLabel valor, Color cor) {
+        JPanel card = new JPanel(new BorderLayout(0, 8));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 6, 0, 0, cor),
+                new EmptyBorder(15, 20, 15, 20)));
 
-        JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(new Font("Arial", Font.PLAIN, 16));
-        titleLabel.setForeground(Cores.COR_LETRA_PAINEL);
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel lblTitulo = new JLabel(titulo);
+        lblTitulo.setFont(new Font("Arial", Font.PLAIN, 15));
+        lblTitulo.setForeground(Cores.COR_LETRA_PAINEL);
 
-        JLabel valueLabel = new JLabel(value);
-        valueLabel.setFont(new Font("Arial", Font.BOLD, 20));
-        valueLabel.setForeground(valueColor);
-        valueLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        valor.setFont(new Font("Arial", Font.BOLD, 32));
+        valor.setForeground(cor);
 
-        panel.add(titleLabel);
-        panel.add(valueLabel);
+        card.add(lblTitulo, BorderLayout.NORTH);
+        card.add(valor, BorderLayout.CENTER);
+        return card;
+    }
 
-        return panel;
+    /** Recalcula e exibe os indicadores. Chamado sempre que o painel é aberto. */
+    public void atualizarIndicadores() {
+        try {
+            IndicadoresDTO ind = indicadoresService.calcularIndicadores();
+            lblResidentesAtivas.setText(String.valueOf(ind.residentesAtivas()));
+            lblConsultasHoje.setText(String.valueOf(ind.consultasHoje()));
+            lblCoberturaVacinal.setText(String.format("%.1f%%", ind.coberturaVacinal()));
+            lblEventosMes.setText(String.valueOf(ind.eventosNoMes()));
+        } catch (Exception ex) {
+            TratadorErros.mostrarErro(this, "carregar os indicadores", ex);
+        }
     }
 
     private JButton createDashboardButton(String text, String iconName) {

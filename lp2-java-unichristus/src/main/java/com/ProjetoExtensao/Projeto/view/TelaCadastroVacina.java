@@ -1,6 +1,7 @@
 package com.ProjetoExtensao.Projeto.view;
 
 import com.ProjetoExtensao.Projeto.infra.Cores;
+import com.ProjetoExtensao.Projeto.infra.TratadorErros;
 import com.ProjetoExtensao.Projeto.models.Paciente;
 import com.ProjetoExtensao.Projeto.models.Vacina;
 import com.ProjetoExtensao.Projeto.servicos.PacienteService;
@@ -356,8 +357,8 @@ public class TelaCadastroVacina extends JFrame {
             telaVacinas.atualizarTabelaAposCadastro(pacienteAtual);
             limparCampos();
             dispose();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Erro ao salvar vacina: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (RuntimeException ex) {
+            TratadorErros.mostrarErro(this, "salvar a vacina", ex);
         }
     }
 

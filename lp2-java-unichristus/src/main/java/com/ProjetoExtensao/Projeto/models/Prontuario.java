@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,6 +30,9 @@ import java.util.stream.Collectors;
 @Setter
 @EqualsAndHashCode(of = "id")
 public class Prontuario {
+
+    /** Formato de data usado no resumo (dd/MM/yyyy), independente da camada de interface. */
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /** Identificador único do prontuário, gerado automaticamente pelo banco. */
     @Id
@@ -152,37 +157,103 @@ public class Prontuario {
     }
 
     /**
-     * Gera um resumo textual do histórico do paciente para uso em relatórios.
+     * Retorna as prescrições ativas do prontuário.
      *
+     * <p>Uma prescrição é considerada ativa quando não possui data de término
+     * (uso contínuo) ou quando a data de término ainda não passou
+     * (ver {@link Prescricao#isAtiva()}).</p>
+     *
+     * @return nova lista com as prescrições ativas, da mais recente para a mais antiga
+     */
+    public List<Prescricao> listarPrescricoesAtivas() {
+        return prescricoes.stream()
+                .filter(Prescricao::isAtiva)
+                .sorted(Comparator.comparing(Prescricao::getDataPrescricao).reversed())
+                .collect(Collectors.toList());
+    }
+
+
+    /**
+     * Gera o resumo integral do prontuário em texto, sem qualquer dependência de interface gráfica.
+     *
+     * <p>O resumo contém: dados de identificação (nome, CPF, cartão do SUS, idade calculada,
+     * data de nascimento, data de entrada), dados do prontuário, consultas, exames,
+     * prescrições ativas, histórico de vacinação, eventos sentinela e internações.</p>
+     *
+     * <p>Vacinas e eventos sentinela pertencem ao {@link Paciente} (e não ao prontuário),
+     * por isso são recebidos por parâmetro — normalmente fornecidos pelo
+     * {@code ProntuarioService}.</p>
+     *
+     * @param vacinas lista de vacinas aplicadas no paciente (aceita {@code null} ou vazia)
+     * @param eventos lista de eventos sentinela do paciente (aceita {@code null} ou vazia)
      * @return string formatada com o resumo completo do prontuário
      */
-    public String gerarResumo() {
+    public String gerarResumo(List<Vacina> vacinas, List<EventoSentinela> eventos) {
+        List<Vacina> listaVacinas = vacinas != null ? vacinas : List.of();
+        List<EventoSentinela> listaEventos = eventos != null ? eventos : List.of();
+        List<Prescricao> prescricoesAtivas = listarPrescricoesAtivas();
+
         StringBuilder resumo = new StringBuilder();
-        resumo.append("=== RESUMO DO PRONTUÁRIO ===\n");
+        resumo.append("=== RESUMO INTEGRAL DO PRONTUÁRIO ===\n\n");
+
+        resumo.append("--- Identificação ---\n");
         resumo.append("Paciente: ").append(paciente.getNomeCompleto()).append("\n");
+        resumo.append("Idade: ").append(paciente.calcularIdade()).append(" anos")
+                .append(" (nascimento em ").append(formatar(paciente.getDataNascimento())).append(")\n");
         resumo.append("CPF: ").append(paciente.getCpf()).append("\n");
         resumo.append("Cartão SUS: ").append(paciente.getCartaoSUS()).append("\n");
-        resumo.append("Data de Criação: ").append(dataCriacao).append("\n");
-        resumo.append("Observações: ").append(observacoesGerais != null ? observacoesGerais : "Nenhuma").append("\n\n");
+        resumo.append("Data de Entrada: ").append(formatar(paciente.getDataEntrada())).append("\n");
+        resumo.append("Situação: ").append(Boolean.TRUE.equals(paciente.getAtivo()) ? "Ativa" : "Inativa").append("\n");
+        resumo.append("Prontuário criado em: ").append(formatar(dataCriacao)).append("\n");
+        resumo.append("Observações: ").append(observacoesGerais != null && !observacoesGerais.isBlank()
+                ? observacoesGerais : "Nenhuma").append("\n\n");
 
         resumo.append("--- Consultas (").append(consultas.size()).append(") ---\n");
         for (Consulta c : consultas) {
-            resumo.append("  • ").append(c.getData()).append(" - ")
+            resumo.append("  • ").append(formatar(c.getData())).append(" - ")
                     .append(c.getTipoConsulta()).append(" - Dr(a). ")
                     .append(c.getResponsavelSaude().getNomeCompleto()).append("\n");
         }
 
         resumo.append("\n--- Exames (").append(exames.size()).append(") ---\n");
         for (Exame ex : exames) {
-            resumo.append("  • ").append(ex.getDataExame()).append(" - ")
+            resumo.append("  • ").append(formatar(ex.getDataExame())).append(" - ")
                     .append(ex.getNomeExame()).append(" → ")
                     .append(ex.getResultado() != null ? ex.getResultado() : "Aguardando resultado").append("\n");
         }
 
-        resumo.append("\n--- Prescrições (").append(prescricoes.size()).append(") ---\n");
-        for (Prescricao p : prescricoes) {
-            resumo.append("  • ").append(p.getMedicamento()).append(" - ")
-                    .append(p.getDosagem()).append("\n");
+        resumo.append("\n--- Prescrições Ativas (").append(prescricoesAtivas.size()).append(") ---\n");
+        for (Prescricao p : prescricoesAtivas) {
+            resumo.append("  • ").append(p.getMedicamento()).append(" - ").append(p.getDosagem());
+            if (p.getInstrucoes() != null && !p.getInstrucoes().isBlank()) {
+                resumo.append(" - ").append(p.getInstrucoes());
+            }
+            resumo.append(" (prescrita em ").append(formatar(p.getDataPrescricao())).append(")\n");
+        }
+
+        resumo.append("\n--- Histórico de Vacinação (").append(listaVacinas.size()).append(") ---\n");
+        for (Vacina v : listaVacinas) {
+            resumo.append("  • ").append(formatar(v.getDataAplicacao())).append(" - ").append(v.getNomeVacina());
+            if (v.getDosagem() != null && !v.getDosagem().isBlank()) {
+                resumo.append(" (").append(v.getDosagem()).append(")");
+            }
+            if (v.getFabricante() != null && !v.getFabricante().isBlank()) {
+                resumo.append(" - Fabricante: ").append(v.getFabricante());
+            }
+            if (v.getLote() != null && !v.getLote().isBlank()) {
+                resumo.append(" - Lote: ").append(v.getLote());
+            }
+            if (v.getResponsavelAplicacao() != null && !v.getResponsavelAplicacao().isBlank()) {
+                resumo.append(" - Aplicada por: ").append(v.getResponsavelAplicacao());
+            }
+            resumo.append("\n");
+        }
+
+        resumo.append("\n--- Eventos Sentinela (").append(listaEventos.size()).append(") ---\n");
+        for (EventoSentinela e : listaEventos) {
+            resumo.append("  • ").append(formatar(e.getDataEvento())).append(" - ")
+                    .append(e.getEventosOcorridos().name().replace('_', ' ')).append(": ")
+                    .append(e.getDescricao()).append("\n");
         }
 
         resumo.append("\n--- Internações (").append(historicoInternacoes.size()).append(") ---\n");
@@ -191,6 +262,11 @@ public class Prontuario {
         }
 
         return resumo.toString();
+    }
+
+    /** Formata uma data no padrão brasileiro; retorna "-" se for nula. */
+    private static String formatar(LocalDate data) {
+        return data != null ? data.format(FORMATO_DATA) : "-";
     }
 
     /**

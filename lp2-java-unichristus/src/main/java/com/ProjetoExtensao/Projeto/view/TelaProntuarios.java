@@ -11,6 +11,7 @@ import com.ProjetoExtensao.Projeto.utils.CPFUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.NoArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import java.time.format.DateTimeParseException;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -274,7 +275,7 @@ public class TelaProntuarios extends JFrame {
         tabbedPane.addTab("Exames", new JScrollPane(tabelaExames));
 
         /* Aba Prescrições */
-        String[] colunasPrescricoes = {"ID", "Medicamento", "Dosagem", "Instruções", "Data"};
+        String[] colunasPrescricoes = {"ID", "Medicamento", "Dosagem", "Instruções", "Data", "Término", "Situação"};
         modeloPrescricoes = new DefaultTableModel(colunasPrescricoes, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
@@ -378,7 +379,11 @@ public class TelaProntuarios extends JFrame {
                     p.getMedicamento(),
                     p.getDosagem(),
                     p.getInstrucoes() != null ? p.getInstrucoes() : "—",
-                    p.getDataPrescricao().format(FormatadorDataHora.DATE_TIME_FORMATTER)
+                    p.getDataPrescricao().format(FormatadorDataHora.DATE_TIME_FORMATTER),
+                    p.getDataFim() != null
+                            ? p.getDataFim().format(FormatadorDataHora.DATE_TIME_FORMATTER)
+                            : "Uso contínuo",                      // NOVO: Término
+                    p.isAtiva() ? "Ativa" : "Encerrada"            // NOVO: Situação
             });
         }
     }
@@ -477,11 +482,13 @@ public class TelaProntuarios extends JFrame {
         JTextField medicamentoField = new JTextField();
         JTextField dosagemField = new JTextField();
         JTextField instrucoesField = new JTextField();
+        JTextField dataFimField = new JTextField();   // NOVO
 
         Object[] campos = {
                 "Medicamento:", medicamentoField,
                 "Dosagem:", dosagemField,
-                "Instruções:", instrucoesField
+                "Instruções:", instrucoesField,
+                "Data de término (dd/MM/aaaa, vazio = uso contínuo):", dataFimField   // NOVO
         };
 
         int resultado = JOptionPane.showConfirmDialog(this, campos,
@@ -489,17 +496,37 @@ public class TelaProntuarios extends JFrame {
 
         if (resultado == JOptionPane.OK_OPTION && !medicamentoField.getText().isBlank()
                 && !dosagemField.getText().isBlank()) {
+
+            // ===== NOVO: lê e valida a data de término =====
+            LocalDate dataFim;
+            try {
+                dataFim = dataFimField.getText().isBlank() ? null
+                        : LocalDate.parse(dataFimField.getText().trim(), FormatadorDataHora.DATE_TIME_FORMATTER);
+            } catch (DateTimeParseException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Data de término inválida. Use o formato dd/MM/aaaa.",
+                        "Erro", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            if (dataFim != null && dataFim.isBefore(LocalDate.now())) {
+                JOptionPane.showMessageDialog(this,
+                        "A data de término não pode ser anterior à data da prescrição.",
+                        "Erro", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            // ================================================
+
             Prescricao prescricao = new Prescricao(prontuarioAtual,
                     medicamentoField.getText().trim(),
                     dosagemField.getText().trim(),
                     instrucoesField.getText().isBlank() ? null : instrucoesField.getText().trim(),
-                    LocalDate.now());
+                    LocalDate.now(),
+                    dataFim);   // NOVO: construtor de 6 parâmetros
+
             prontuarioService.adicionarPrescricao(prontuarioAtual.getId(), prescricao);
 
-            /* Recarregar os dados do prontuário para atualizar as tabelas */
             prontuarioAtual = prontuarioService.buscarPorId(prontuarioAtual.getId()).orElse(prontuarioAtual);
             carregarDadosProntuario();
-
             JOptionPane.showMessageDialog(this, "✓ Prescrição adicionada com sucesso!",
                     "Sucesso", JOptionPane.INFORMATION_MESSAGE);
         }
